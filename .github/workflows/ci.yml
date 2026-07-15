@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download reference vocabularies
+        shell: bash
+        run: |
+          mkdir -p data
+          curl -sL -o data/cl100k_base.tiktoken \
+            https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken
+          curl -sL -o data/o200k_base.tiktoken \
+            https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken
+          echo "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7  data/cl100k_base.tiktoken" | sha256sum -c -
+          echo "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d  data/o200k_base.tiktoken" | sha256sum -c -
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Test (includes tiktoken parity vectors)
+        run: ctest --test-dir build -C Release --output-on-failure

@@ -1,0 +1,12 @@
+build/
+cmake-build-*/
+*.exe
+*.o
+*.obj
+data/
+.venv/
+tools/tables.inc
+.vs/
+.vscode/
+.idea/
+compile_commands.json
